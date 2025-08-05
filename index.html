@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">Temperature Converter</h1>
+        <div id="message-box" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-4" role="alert">
+            <p class="font-bold">Invalid Input!</p>
+            <span class="block sm:inline" id="message-text">Please enter a valid number.</span>
+        </div>
+
+        <!-- Input Field -->
+        <div class="mb-4">
+            <label for="temperatureInput" class="block text-gray-700 font-semibold mb-2">Enter Temperature</label>
+            <input type="number" id="temperatureInput" placeholder="e.g., 25" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+        </div>
+
+        <!-- Unit Selector -->
+        <div class="mb-6">
+            <label for="unitSelect" class="block text-gray-700 font-semibold mb-2">Select Unit</label>
+            <select id="unitSelect" class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200">
+                <option value="celsius">Celsius (°C)</option>
+                <option value="fahrenheit">Fahrenheit (°F)</option>
+                <option value="kelvin">Kelvin (K)</option>
+            </select>
+        </div>
+
+        <!-- Convert Button -->
+        <button id="convertBtn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-blue-700 transition duration-300 ease-in-out shadow-md">
+            Convert
+        </button>
+
+        <!-- Display Area for Results -->
+        <div id="results" class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Celsius Result -->
+            <div id="celsiusResult" class="hidden text-center bg-blue-50 p-4 rounded-xl shadow-inner border border-blue-200">
+                <p class="text-lg font-semibold text-gray-800">Celsius</p>
+                <p id="celsiusValue" class="text-2xl font-bold text-blue-600 mt-1"></p>
+            </div>
+            
+            <!-- Fahrenheit Result -->
+            <div id="fahrenheitResult" class="hidden text-center bg-red-50 p-4 rounded-xl shadow-inner border border-red-200">
+                <p class="text-lg font-semibold text-gray-800">Fahrenheit</p>
+                <p id="fahrenheitValue" class="text-2xl font-bold text-red-600 mt-1"></p>
+            </div>
+
+            <!-- Kelvin Result -->
+            <div id="kelvinResult" class="hidden text-center bg-green-50 p-4 rounded-xl shadow-inner border border-green-200">
+                <p class="text-lg font-semibold text-gray-800">Kelvin</p>
+                <p id="kelvinValue" class="text-2xl font-bold text-green-600 mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get all the necessary DOM elements
+        const temperatureInput = document.getElementById('temperatureInput');
+        const unitSelect = document.getElementById('unitSelect');
+        const convertBtn = document.getElementById('convertBtn');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+
+        const celsiusResult = document.getElementById('celsiusResult');
+        const fahrenheitResult = document.getElementById('fahrenheitResult');
+        const kelvinResult = document.getElementById('kelvinResult');
+        const celsiusValue = document.getElementById('celsiusValue');
+        const fahrenheitValue = document.getElementById('fahrenheitValue');
+        const kelvinValue = document.getElementById('kelvinValue');
+
+        // Function to show an error message
+        function showError(message) {
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+        }
+
+        // Function to hide the error message
+        function hideError() {
+            messageBox.classList.add('hidden');
+        }
+
+        // Function to hide all result cards
+        function hideAllResults() {
+            celsiusResult.classList.add('hidden');
+            fahrenheitResult.classList.add('hidden');
+            kelvinResult.classList.add('hidden');
+        }
+
+        // Event listener for the convert button
+        convertBtn.addEventListener('click', () => {
+            hideError();
+            hideAllResults();
+
+            // Get the user input and selected unit
+            const temp = parseFloat(temperatureInput.value);
+            const unit = unitSelect.value;
+
+            // Input validation: check if the input is a valid number
+            if (isNaN(temp)) {
+                showError('Please enter a valid number for the temperature.');
+                return;
+            }
+
+            // Perform the conversion based on the selected unit
+            let resultC = 0;
+            let resultF = 0;
+            let resultK = 0;
+
+            switch (unit) {
+                case 'celsius':
+                    resultC = temp;
+                    resultF = (temp * 9/5) + 32;
+                    resultK = temp + 273.15;
+                    celsiusResult.classList.add('hidden'); // Hide the input unit
+                    break;
+                case 'fahrenheit':
+                    resultF = temp;
+                    resultC = (temp - 32) * 5/9;
+                    resultK = (temp - 32) * 5/9 + 273.15;
+                    fahrenheitResult.classList.add('hidden'); // Hide the input unit
+                    break;
+                case 'kelvin':
+                    resultK = temp;
+                    resultC = temp - 273.15;
+                    resultF = (temp - 273.15) * 9/5 + 32;
+                    kelvinResult.classList.add('hidden'); // Hide the input unit
+                    break;
+            }
+            
+            // Display the results
+            celsiusValue.textContent = `${resultC.toFixed(2)} °C`;
+            fahrenheitValue.textContent = `${resultF.toFixed(2)} °F`;
+            kelvinValue.textContent = `${resultK.toFixed(2)} K`;
+
+            // Show the result cards that were not the input unit
+            if (unit !== 'celsius') celsiusResult.classList.remove('hidden');
+            if (unit !== 'fahrenheit') fahrenheitResult.classList.remove('hidden');
+            if (unit !== 'kelvin') kelvinResult.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
